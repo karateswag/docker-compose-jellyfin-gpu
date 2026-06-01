@@ -1,0 +1,31 @@
+services:
+  jellyfin:
+    container_name: jellyfin
+    image: ghcr.io/jellyfin/jellyfin:${JELLYFIN_VERSION}
+    restart: unless-stopped
+    environment:
+      - TZ=${TIMEZONE}
+      - JELLYFIN_PublishedServerUrl=https://jellyfin.${DOMAIN}
+    networks:
+      - traefik
+    volumes:
+      - jellyfin:/config
+      - cache:/cache
+      - media:/media
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card0:/dev/dri/card0
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.jellyfin.rule=Host(`jellyfin.${DOMAIN}`)
+      - traefik.http.services.jellyfin.loadbalancer.server.port=8096
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  media:
+    external: true
+  jellyfin:
+  cache:
